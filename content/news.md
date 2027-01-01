@@ -1,5 +1,5 @@
 # 게임 소식
-> 지금 공짜로 할 수 있는 게임부터 모았어.
+> 무료 게임이랑 할인 소식을 모았어.
 
 // 아래 묶음은 스팀과 에픽게임즈에서 저절로 가져와요. 직접 쓰지 않아도 돼요.
 ## 지금 공짜로 받을 수 있는 게임
@@ -55,20 +55,19 @@
 함께: 친구랑
 병과 9개 중에 하나를 골라서 팀으로 싸우는 총 게임이야. 2007년에 나왔는데 지금도 평점이 높아.
 
-## 무료 게임 더 찾기
-모양: 목록
+## 지금 할인하는 스팀 게임
+자동: 할인 목록
 
-### 에픽게임즈 무료 게임
-표시: 매주 바뀜
-이번 주에 주는 게임과 다음에 줄 게임을 볼 수 있어.
-링크: 에픽게임즈에서 보기 | https://store.epicgames.com/ko/free-games
+## 무료·할인 소식
 
-### 스팀 기간 한정 무료
+### 스팀 무료·할인 소식
 표시: 수시로 바뀜
-원래 파는 게임을 잠깐 공짜로 주는 목록이야.
-링크: 스팀에서 보기 | https://store.steampowered.com/search/?specials=1&maxprice=free&category1=998
+할인하는 게임이랑 처음부터 무료인 게임을 모아 놓은 곳이야.
+링크: 할인 게임 보기 | https://store.steampowered.com/search/?specials=1&category1=998&l=koreana&cc=kr
+링크: 무료 게임 보기 | https://store.steampowered.com/genre/Free%20to%20Play/?l=koreana&cc=kr
 
-### 스팀 무료 게임
-표시: 항상 무료
-처음부터 돈을 안 내고 할 수 있는 게임 모음이야.
-링크: 스팀에서 보기 | https://store.steampowered.com/genre/Free%20to%20Play/
+### 에픽게임즈 무료·할인 소식
+표시: 매주 바뀜
+할인하는 게임이랑 이번 주에 공짜로 주는 게임을 볼 수 있어.
+링크: 할인 게임 보기 | https://store.epicgames.com/ko/browse?sortBy=relevancy&sortDir=DESC&priceTier=tierDiscouted&category=Game
+링크: 무료 게임 보기 | https://store.epicgames.com/ko/free-games

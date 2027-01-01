@@ -1,0 +1,58 @@
+{
+ "items": [
+  {
+   "id": 1245620,
+   "title": "ELDEN RING",
+   "percent": 35,
+   "price": 42120,
+   "end": "2027-01-05T03:00:00+09:00",
+   "score": 90,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043"
+  },
+  {
+   "id": 1086940,
+   "title": "Baldur's Gate 3",
+   "percent": 35,
+   "price": 42900,
+   "end": "2027-01-05T03:00:00+09:00",
+   "score": 95,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384"
+  },
+  {
+   "id": 5099290,
+   "title": "Dub Night Live",
+   "percent": 25,
+   "price": 2470,
+   "end": "2027-01-05T03:00:00+09:00",
+   "score": 95,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099290/3e685d2a2a8486df03dd001edf581a792597ff5a/header.jpg?t=1798771291"
+  },
+  {
+   "id": 1091500,
+   "title": "Cyberpunk 2077",
+   "percent": 70,
+   "price": 19800,
+   "end": "2027-01-05T03:00:00+09:00",
+   "score": 84,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/26b96fa9c8af43189cbecbbc329ade29d9c9cf3e/header_koreana.jpg?t=1794474878"
+  },
+  {
+   "id": 1426210,
+   "title": "It Takes Two",
+   "percent": 80,
+   "price": 8800,
+   "end": "2027-01-05T03:00:00+09:00",
+   "score": 95,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/header_koreana.jpg?t=1796999535"
+  },
+  {
+   "id": 413150,
+   "title": "Stardew Valley",
+   "percent": 40,
+   "price": 9600,
+   "end": "2027-01-05T03:00:00+09:00",
+   "score": 98,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg?t=1786554168"
+  }
+ ]
+}
