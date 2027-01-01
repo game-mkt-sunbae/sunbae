@@ -1,5 +1,6 @@
 """스팀과 에픽게임즈에서 기간 한정으로 공짜인 게임 목록을 가져와 content/free.json에 저장한다.
 추천 무료 게임(content/news.md의 "스팀: 번호")의 평점과 그림은 content/steam.json에 저장한다.
+스팀에서 할인하는 게임은 content/sale.json에 저장한다. 에픽게임즈는 할인 목록을 읽을 수 없어서 상점 링크만 둔다.
 깃허브가 자동으로 실행한다. 직접 실행: python tools/free_games.py
 본편이 있어야 하는 추가 콘텐츠(DLC)는 넣지 않는다.
 한쪽 상점을 못 읽으면 그 상점은 지난 목록을 그대로 둔다."""
@@ -8,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
 OUT = pathlib.Path(__file__).resolve().parents[1] / "content" / "free.json"
-NEWS, MARKS = OUT.with_name("news.md"), OUT.with_name("steam.json")
+NEWS, MARKS, SALE = OUT.with_name("news.md"), OUT.with_name("steam.json"), OUT.with_name("sale.json")
 NOW = datetime.now(KST)
 
 
@@ -76,6 +77,36 @@ def steam():
     return out
 
 
+def score(appid):
+    """스팀 전체 평가 중 긍정적인 비율(%)"""
+    r = json.loads(get(f"https://store.steampowered.com/appreviewhistogram/{appid}?l=koreana"))["results"]["rollups"]
+    up = sum(x["recommendations_up"] for x in r)
+    return 100 * up // (up + sum(x["recommendations_down"] for x in r))
+
+
+def sale():
+    """스팀 특집 할인에서 한국어가 되고 평점 80% 이상, 20% 넘게 할인하는 본편을 6개까지. 못 읽으면 지난 목록을 그대로 둔다."""
+    items = []
+    for g in json.loads(get("https://store.steampowered.com/api/featuredcategories?cc=kr&l=koreana"))["specials"]["items"]:
+        end = datetime.fromtimestamp(g.get("discount_expiration") or 0, KST)
+        if len(items) == 6:
+            break
+        if g["type"] != 0 or g["currency"] != "KRW" or g["discount_percent"] <= 20 or end <= NOW or g["id"] in [i["id"] for i in items]:
+            continue
+        d = json.loads(get(f"https://store.steampowered.com/api/appdetails?appids={g['id']}&cc=kr&l=koreana"))[str(g["id"])].get("data") or {}
+        if d.get("type") != "game" or "한국어" not in (d.get("supported_languages") or "") or {3, 4} & set((d.get("content_descriptors") or {}).get("ids") or []):
+            continue
+        rate = score(g["id"])
+        if rate < 80:
+            continue
+        items.append({"id": g["id"], "title": re.sub("[®™]", "", html.unescape(d["name"])).strip(), "percent": g["discount_percent"],
+                      "price": g["final_price"] // 100, "end": end.isoformat(), "score": rate, "image": https(d.get("header_image"))})
+    print("스팀 할인", len(items), "개")
+    text = json.dumps({"items": items}, ensure_ascii=False, indent=1) + "\n"
+    if not SALE.exists() or SALE.read_text(encoding="utf-8") != text:
+        SALE.write_text(text, encoding="utf-8", newline="\n")
+
+
 def marks():
     """추천 게임의 스팀 평점(긍정적 평가 비율), 그림, 지금도 무료인지. 못 읽은 게임은 지난 내용을 그대로 둔다."""
     try:
@@ -86,10 +117,7 @@ def marks():
     for appid in dict.fromkeys(re.findall(r"^스팀\s*:\s*(\d+)", NEWS.read_text(encoding="utf-8"), re.M)):
         try:
             d = json.loads(get(f"https://store.steampowered.com/api/appdetails?appids={appid}&cc=kr&l=koreana"))[appid]["data"]
-            r = json.loads(get(f"https://store.steampowered.com/appreviewhistogram/{appid}?l=koreana"))["results"]["rollups"]
-            up = sum(x["recommendations_up"] for x in r)
-            total = up + sum(x["recommendations_down"] for x in r)
-            new[appid] = {"name": d["name"], "score": 100 * up // total, "free": bool(d["is_free"]) and d["type"] == "game", "image": https(d.get("header_image"))}
+            new[appid] = {"name": d["name"], "score": score(appid), "free": bool(d["is_free"]) and d["type"] == "game", "image": https(d.get("header_image"))}
         except Exception as e:
             print(f"::warning::스팀 {appid} 평점을 못 읽음: {e!r}")
             if appid in old:
@@ -119,6 +147,10 @@ def main():
         OUT.write_text(json.dumps({"items": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         print("목록이 바뀜")
     marks()
+    try:
+        sale()
+    except Exception as e:
+        print(f"::warning::스팀 할인 목록을 못 읽어서 지난 목록을 그대로 둠: {e!r}")
     return failed == 2
 
 
