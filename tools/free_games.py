@@ -1,4 +1,5 @@
 """스팀과 에픽게임즈에서 기간 한정으로 공짜인 게임 목록을 가져와 content/free.json에 저장한다.
+추천 무료 게임(content/news.md의 "스팀: 번호")의 평점과 그림은 content/steam.json에 저장한다.
 깃허브가 자동으로 실행한다. 직접 실행: python tools/free_games.py
 본편이 있어야 하는 추가 콘텐츠(DLC)는 넣지 않는다.
 한쪽 상점을 못 읽으면 그 상점은 지난 목록을 그대로 둔다."""
@@ -7,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
 OUT = pathlib.Path(__file__).resolve().parents[1] / "content" / "free.json"
+NEWS, MARKS = OUT.with_name("news.md"), OUT.with_name("steam.json")
 NOW = datetime.now(KST)
 
 
@@ -74,6 +76,29 @@ def steam():
     return out
 
 
+def marks():
+    """추천 게임의 스팀 평점(긍정적 평가 비율), 그림, 지금도 무료인지. 못 읽은 게임은 지난 내용을 그대로 둔다."""
+    try:
+        old = json.loads(MARKS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        old = {}
+    new = {}
+    for appid in dict.fromkeys(re.findall(r"^스팀\s*:\s*(\d+)", NEWS.read_text(encoding="utf-8"), re.M)):
+        try:
+            d = json.loads(get(f"https://store.steampowered.com/api/appdetails?appids={appid}&cc=kr&l=koreana"))[appid]["data"]
+            r = json.loads(get(f"https://store.steampowered.com/appreviewhistogram/{appid}?l=koreana"))["results"]["rollups"]
+            up = sum(x["recommendations_up"] for x in r)
+            total = up + sum(x["recommendations_down"] for x in r)
+            new[appid] = {"name": d["name"], "score": 100 * up // total, "free": bool(d["is_free"]) and d["type"] == "game", "image": https(d.get("header_image"))}
+        except Exception as e:
+            print(f"::warning::스팀 {appid} 평점을 못 읽음: {e!r}")
+            if appid in old:
+                new[appid] = old[appid]
+    print("추천 게임 평점", len(new), "개")
+    if new != old:
+        MARKS.write_text(json.dumps(new, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def main():
     try:
         old = json.loads(OUT.read_text(encoding="utf-8"))["items"]
@@ -93,6 +118,7 @@ def main():
     if items != old or not OUT.exists():
         OUT.write_text(json.dumps({"items": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         print("목록이 바뀜")
+    marks()
     return failed == 2
 
 
