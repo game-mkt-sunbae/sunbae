@@ -63,17 +63,8 @@ h3{font-size:19px;font-weight:700;line-height:1.35;letter-spacing:-.025em}
 .pick h3{font-size:17px}
 .pick .meta{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:3px;font-size:14px;color:var(--sub)}
 .pick .meta b{color:var(--deep);font-weight:700}
+.pick .meta .sale{flex-basis:100%;color:var(--ink);font-size:15px}
 .pick p{grid-column:1/-1;font-size:15px;color:#3A3D42}
-
-/* 상점 바로 가기 목록 */
-.row{display:flex;align-items:center;gap:12px;padding:16px 20px}
-.row+.row{border-top:1px solid var(--line)}
-.row .tx{flex:1;min-width:0}
-.row .ttl{justify-content:flex-start;align-items:center;gap:4px 8px}
-.row h3{font-size:17px}
-.row .tag{margin:0}
-.row p{margin-top:2px;font-size:15px;color:var(--sub)}
-.row>svg{flex:none;width:20px;height:20px;color:#9DA1A6}
 
 /* 꿀팁: 누르면 펼쳐지는 목록 */
 .list{border-radius:var(--r);background:var(--card);overflow:hidden}

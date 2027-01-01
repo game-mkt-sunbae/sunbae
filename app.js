@@ -4,11 +4,13 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const svg = (d) => { const s = el("span"); s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`; return s.firstChild; };
 const split = (v) => { const i = v.lastIndexOf("|"); return { name: v.slice(0, i).trim(), url: v.slice(i + 1).trim() }; };
 const ok = (u) => /^https:\/\//.test(u);
+// 스팀 링크는 언제나 한국 상점, 한국어로 연다.
+const ko = (u) => { const x = new URL(u); if (x.hostname === "store.steampowered.com") { x.searchParams.set("l", "koreana"); x.searchParams.set("cc", "kr"); } return x.href; };
 
 function link(v, cls) {
   const { name, url } = split(v);
   if (!ok(url)) return null;
-  const a = el("a", cls, name); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a;
+  const a = el("a", cls, name); a.href = ko(url); a.target = "_blank"; a.rel = "noopener"; return a;
 }
 
 function parse(text) {
@@ -21,7 +23,7 @@ function parse(text) {
     if (s.startsWith("## ")) { part = { title: s.slice(3), items: [] }; doc.parts.push(part); item = null; continue; }
     if (s.startsWith("# ")) { doc.title = s.slice(2); continue; }
     if (s.startsWith("> ")) { doc.sub = s.slice(2); continue; }
-    if (!item) { if (part && /^자동\s*:/.test(s)) part.auto = true; if (part && /^모양\s*:\s*목록/.test(s)) part.rows = true; continue; }
+    if (!item) { if (part && /^자동\s*:/.test(s)) part.auto = s.includes("할인") ? "sale" : "free"; continue; }
     if (s === "```") { code = []; continue; }
     const m = s.match(/^(그림|표시|마감|공개|링크|이유|스팀|장르|함께)\s*:\s*(.+)$/);
     if (m) { const [, k, v] = m; k === "링크" ? item.links.push(v) : k === "이유" ? item.blocks.push({ why: v }) : (item[k] = v); continue; }
@@ -79,9 +81,9 @@ let steam = {};
 const free4 = (i) => !i["스팀"] || !steam[i["스팀"]] || steam[i["스팀"]].free;
 function pick(item) {
   const d = steam[item["스팀"]] || {}, a = el("a", "pick"), t = el("div", "tx"), m = el("div", "meta");
-  a.href = `https://store.steampowered.com/app/${encodeURIComponent(item["스팀"])}/`; a.target = "_blank"; a.rel = "noopener";
+  a.href = ko(`https://store.steampowered.com/app/${encodeURIComponent(item["스팀"])}/`); a.target = "_blank"; a.rel = "noopener";
   const im = el("img"); im.alt = ""; im.loading = "lazy"; im.width = 460; im.height = 215; if (ok(d.image || "")) im.src = d.image; im.onerror = () => im.removeAttribute("src");
-  m.append(...[d.score && el("b", "", `스팀 평점 ${d.score}%`), item["장르"] && el("span", "", item["장르"])].filter(Boolean));
+  m.append(...[item.sale && el("b", "sale", item.sale), d.score && el("b", "", `스팀 평점 ${d.score}%`), item["장르"] && el("span", "", item["장르"]), item["마감"] && el("span", "", tag(item).textContent)].filter(Boolean));
   t.append(el("h3", "", item.title), m); a.append(im, t, ...blocks(item)); return a;
 }
 function picks(items) {
@@ -92,11 +94,6 @@ function picks(items) {
     box.append(f);
   }
   g.append(...cards); box.append(g); return box;
-}
-function row(item) {
-  const a = link(item.links[0] || "|", "row"); if (!a) return card(item);
-  const t = el("div", "tx"), h = el("div", "ttl"); a.textContent = "";
-  h.append(el("h3", "", item.title), ...[tag(item)].filter(Boolean)); t.append(h, ...blocks(item)); a.append(t, svg("M9 6l6 6-6 6")); return a;
 }
 function fold(item) {
   const d = el("details"), s = el("summary"), b = el("div", "body");
@@ -119,6 +116,11 @@ function autoItem(g) {
   const p = `기간 안에 받아 두면 나중에도 계속 할 수 있어.${g.korean ? " 한국어도 지원해." : ""}${g.store === "에픽게임즈" ? " 한국에서 못 받는 게임도 있으니까 상점에서 확인해 봐." : ""}`;
   return { title: g.title, "그림": g.image, "마감": g.end.slice(0, 16).replace("T", " "), blocks: [{ p }], links: [`${g.store}에서 받기 | ${g.url}`] };
 }
+// content/sale.json: 깃허브가 스팀에서 저절로 가져온 할인 게임
+function saleItem(g) {
+  steam[g.id] = { score: g.score, free: true, image: g.image };
+  return { title: g.title, "스팀": g.id, "마감": g.end.slice(0, 16).replace("T", " "), sale: `${g.percent}% 할인 ${g.price.toLocaleString("ko-KR")}원`, blocks: [], links: [] };
+}
 const load = (n) => fetch(`${base}content/${n}.md`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(n); return r.text(); });
 // 보여 줄 글이 있는 페이지만 위쪽 메뉴에 나온다.
 const tabs = [...document.querySelectorAll(".tabs a")];
@@ -126,17 +128,17 @@ Promise.all(tabs.map((a) => { const n = a.dataset.page; return n === "news" || n
 load("banner").then(banners).catch(console.error);
 const free = page === "news" ? fetch(`${base}content/free.json`, { cache: "no-cache" }).then((r) => r.json()).then((d) => d.items.map(autoItem)).catch((e) => { console.error(e); return []; }) : [];
 const marks = page === "news" ? fetch(`${base}content/steam.json`, { cache: "no-cache" }).then((r) => r.json()).catch((e) => { console.error(e); return {}; }) : {};
-Promise.all([load(page), free, marks]).then(([text, auto, s]) => {
-  steam = s;
+const sale = page === "news" ? fetch(`${base}content/sale.json`, { cache: "no-cache" }).then((r) => r.json()).then((d) => d.items).catch((e) => { console.error(e); return []; }) : [];
+Promise.all([load(page), free, marks, sale]).then(([text, auto, s, off]) => {
+  steam = s; const lists = { free: auto, sale: off.map(saleItem) };
   const doc = parse(text), main = document.getElementById("list");
   document.getElementById("title").textContent = doc.title; document.getElementById("sub").textContent = doc.sub;
   for (const p of doc.parts) {
-    const items = (p.auto ? auto : p.items).filter((i) => live(i) && free4(i));
-    if (p.auto && !items.length) { const s = el("section"); s.append(el("h2", "", p.title), el("p", "err", "지금은 기간 한정으로 주는 게임이 없어.")); main.append(s); continue; }
+    const items = (p.auto ? lists[p.auto] : p.items).filter((i) => live(i) && free4(i));
+    if (p.auto === "free" && !items.length) { const s = el("section"); s.append(el("h2", "", p.title), el("p", "err", "지금은 기간 한정으로 주는 게임이 없어.")); main.append(s); continue; }
     if (!items.length) continue;
     const s = el("section"); s.append(el("h2", "", p.title));
-    if (p.rows) { const l = el("div", "list"); l.append(...items.map(row)); s.append(l); }
-    else if (items.every((i) => i["스팀"])) s.append(picks(items));
+    if (items.every((i) => i["스팀"])) s.append(picks(items));
     else if (page === "news") { const g = el("div", "grid" + (items.length === 1 ? " one" : items.length > 2 ? " many" : "")); g.append(...items.map(card)); s.append(g); }
     else { const l = el("div", "list"); l.append(...items.map(fold)); s.append(l); }
     main.append(s);
