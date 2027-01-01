@@ -1,0 +1,64 @@
+{
+ "items": [
+  {
+   "id": 990080,
+   "title": "호그와트 레거시",
+   "percent": 90,
+   "price": 7980,
+   "end": "2027-01-08T01:00:00+09:00",
+   "score": 89,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/990080/be2971b1023bccb04f993887d70ef4d2060262cf/header.jpg?t=1790708992",
+   "url": "https://store.epicgames.com/ko/p/hogwarts-legacy"
+  },
+  {
+   "id": 1332010,
+   "title": "Stray",
+   "percent": 50,
+   "price": 16000,
+   "end": "2027-01-08T01:00:00+09:00",
+   "score": 97,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1332010/71daca1910d664d31240b9623a495e0c0828807f/header.jpg?t=1785424330",
+   "url": "https://store.epicgames.com/ko/p/stray-42d658"
+  },
+  {
+   "id": 1868140,
+   "title": "데이브 더 다이버",
+   "percent": 50,
+   "price": 12000,
+   "end": "2027-01-08T01:00:00+09:00",
+   "score": 96,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1868140/81bdb3bce15d27ca1b4554a642d91096e89be229/header.jpg?t=1791478061",
+   "url": "https://store.epicgames.com/ko/p/dave-the-diver-ed092a"
+  },
+  {
+   "id": 264710,
+   "title": "Subnautica",
+   "percent": 75,
+   "price": 8420,
+   "end": "2027-01-08T01:00:00+09:00",
+   "score": 96,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/264710/header.jpg?t=1797241335",
+   "url": "https://store.epicgames.com/ko/p/subnautica"
+  },
+  {
+   "id": 728880,
+   "title": "Overcooked! 2",
+   "percent": 75,
+   "price": 6500,
+   "end": "2027-01-08T01:00:00+09:00",
+   "score": 90,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/728880/9305414f49b2f7aee7f7198dc507d6b66383fdd6/header.jpg?t=1797850430",
+   "url": "https://store.epicgames.com/ko/p/overcooked-2"
+  },
+  {
+   "id": 1174180,
+   "title": "Red Dead Redemption 2",
+   "percent": 75,
+   "price": 18250,
+   "end": "2027-01-08T01:00:00+09:00",
+   "score": 91,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg?t=1759502961",
+   "url": "https://store.epicgames.com/ko/p/red-dead-redemption-2"
+  }
+ ]
+}
