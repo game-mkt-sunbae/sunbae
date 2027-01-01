@@ -23,7 +23,7 @@ function parse(text) {
     if (s.startsWith("## ")) { part = { title: s.slice(3), items: [] }; doc.parts.push(part); item = null; continue; }
     if (s.startsWith("# ")) { doc.title = s.slice(2); continue; }
     if (s.startsWith("> ")) { doc.sub = s.slice(2); continue; }
-    if (!item) { if (part && /^자동\s*:/.test(s)) part.auto = s.includes("할인") ? "sale" : "free"; continue; }
+    if (!item) { if (part && /^자동\s*:/.test(s)) part.auto = s.includes("에픽") ? "epic" : s.includes("할인") ? "sale" : "free"; continue; }
     if (s === "```") { code = []; continue; }
     const m = s.match(/^(그림|표시|마감|공개|링크|이유|스팀|장르|함께)\s*:\s*(.+)$/);
     if (m) { const [, k, v] = m; k === "링크" ? item.links.push(v) : k === "이유" ? item.blocks.push({ why: v }) : (item[k] = v); continue; }
@@ -81,7 +81,7 @@ let steam = {};
 const free4 = (i) => !i["스팀"] || !steam[i["스팀"]] || steam[i["스팀"]].free;
 function pick(item) {
   const d = steam[item["스팀"]] || {}, a = el("a", "pick"), t = el("div", "tx"), m = el("div", "meta");
-  a.href = ko(`https://store.steampowered.com/app/${encodeURIComponent(item["스팀"])}/`); a.target = "_blank"; a.rel = "noopener";
+  a.href = item.url && ok(item.url) ? item.url : ko(`https://store.steampowered.com/app/${encodeURIComponent(item["스팀"])}/`); a.target = "_blank"; a.rel = "noopener";
   const im = el("img"); im.alt = ""; im.loading = "lazy"; im.width = 460; im.height = 215; if (ok(d.image || "")) im.src = d.image; im.onerror = () => im.removeAttribute("src");
   m.append(...[item.sale && el("b", "sale", item.sale), d.score && el("b", "", `스팀 평점 ${d.score}%`), item["장르"] && el("span", "", item["장르"]), item["마감"] && el("span", "", tag(item).textContent)].filter(Boolean));
   t.append(el("h3", "", item.title), m); a.append(im, t, ...blocks(item)); return a;
@@ -119,7 +119,7 @@ function autoItem(g) {
 // content/sale.json: 깃허브가 스팀에서 저절로 가져온 할인 게임
 function saleItem(g) {
   steam[g.id] = { score: g.score, free: true, image: g.image };
-  return { title: g.title, "스팀": g.id, "마감": g.end.slice(0, 16).replace("T", " "), sale: `${g.percent}% 할인 ${g.price.toLocaleString("ko-KR")}원`, blocks: [], links: [] };
+  return { title: g.title, "스팀": g.id, "마감": g.end.slice(0, 16).replace("T", " "), sale: `${g.percent}% 할인 ${g.price.toLocaleString("ko-KR")}원`, url: g.url, blocks: [], links: [] };
 }
 const load = (n) => fetch(`${base}content/${n}.md`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(n); return r.text(); });
 // 보여 줄 글이 있는 페이지만 위쪽 메뉴에 나온다.
@@ -128,9 +128,10 @@ Promise.all(tabs.map((a) => { const n = a.dataset.page; return n === "news" || n
 load("banner").then(banners).catch(console.error);
 const free = page === "news" ? fetch(`${base}content/free.json`, { cache: "no-cache" }).then((r) => r.json()).then((d) => d.items.map(autoItem)).catch((e) => { console.error(e); return []; }) : [];
 const marks = page === "news" ? fetch(`${base}content/steam.json`, { cache: "no-cache" }).then((r) => r.json()).catch((e) => { console.error(e); return {}; }) : {};
-const sale = page === "news" ? fetch(`${base}content/sale.json`, { cache: "no-cache" }).then((r) => r.json()).then((d) => d.items).catch((e) => { console.error(e); return []; }) : [];
-Promise.all([load(page), free, marks, sale]).then(([text, auto, s, off]) => {
-  steam = s; const lists = { free: auto, sale: off.map(saleItem) };
+// content/epic.json: 에픽게임즈 상점에서 직접 보고 적은 할인 게임
+const [sale, epic] = ["sale", "epic"].map((n) => page === "news" ? fetch(`${base}content/${n}.json`, { cache: "no-cache" }).then((r) => r.json()).then((d) => d.items).catch((e) => { console.error(e); return []; }) : []);
+Promise.all([load(page), free, marks, sale, epic]).then(([text, auto, s, off, ep]) => {
+  steam = s; const lists = { free: auto, sale: off.map(saleItem), epic: ep.map(saleItem) };
   const doc = parse(text), main = document.getElementById("list");
   document.getElementById("title").textContent = doc.title; document.getElementById("sub").textContent = doc.sub;
   for (const p of doc.parts) {
