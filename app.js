@@ -21,9 +21,9 @@ function parse(text) {
     if (s.startsWith("## ")) { part = { title: s.slice(3), items: [] }; doc.parts.push(part); item = null; continue; }
     if (s.startsWith("# ")) { doc.title = s.slice(2); continue; }
     if (s.startsWith("> ")) { doc.sub = s.slice(2); continue; }
-    if (!item) { if (part && /^자동\s*:/.test(s)) part.auto = true; continue; }
+    if (!item) { if (part && /^자동\s*:/.test(s)) part.auto = true; if (part && /^모양\s*:\s*목록/.test(s)) part.rows = true; continue; }
     if (s === "```") { code = []; continue; }
-    const m = s.match(/^(그림|표시|마감|공개|링크|이유)\s*:\s*(.+)$/);
+    const m = s.match(/^(그림|표시|마감|공개|링크|이유|스팀|장르|함께)\s*:\s*(.+)$/);
     if (m) { const [, k, v] = m; k === "링크" ? item.links.push(v) : k === "이유" ? item.blocks.push({ why: v }) : (item[k] = v); continue; }
     const li = s.match(/^(-|\d+\.)\s+(.+)$/), last = item.blocks[item.blocks.length - 1];
     if (li) { const type = li[1] === "-" ? "ul" : "ol"; last && last.type === type ? last.list.push(li[2]) : item.blocks.push({ type, list: [li[2]] }); continue; }
@@ -74,6 +74,30 @@ function card(item) {
   t.append(el("h3", "", item.title), ...[tag(item)].filter(Boolean));
   inn.append(t, ...blocks(item), ...links(item)); a.append(inn); return a;
 }
+// 스팀: 게임 번호 → content/steam.json에서 평점과 그림을 가져온다. 무료가 아니게 되면 화면에서 빠진다.
+let steam = {};
+const free4 = (i) => !i["스팀"] || !steam[i["스팀"]] || steam[i["스팀"]].free;
+function pick(item) {
+  const d = steam[item["스팀"]] || {}, a = el("a", "pick"), t = el("div", "tx"), m = el("div", "meta");
+  a.href = `https://store.steampowered.com/app/${encodeURIComponent(item["스팀"])}/`; a.target = "_blank"; a.rel = "noopener";
+  const im = el("img"); im.alt = ""; im.loading = "lazy"; im.width = 460; im.height = 215; if (ok(d.image || "")) im.src = d.image; im.onerror = () => im.removeAttribute("src");
+  m.append(...[d.score && el("b", "", `스팀 평점 ${d.score}%`), item["장르"] && el("span", "", item["장르"])].filter(Boolean));
+  t.append(el("h3", "", item.title), m); a.append(im, t, ...blocks(item)); return a;
+}
+function picks(items) {
+  const box = el("div"), g = el("div", "picks"), kinds = [...new Set(items.map((i) => i["함께"]).filter(Boolean))], cards = items.map(pick);
+  if (kinds.length > 1) {
+    const f = el("div", "chips"); f.setAttribute("role", "group"); f.setAttribute("aria-label", "누구랑 할지 고르기");
+    ["전체", ...kinds].forEach((k, n) => { const b = el("button", "", k); b.type = "button"; b.setAttribute("aria-pressed", n === 0); b.onclick = () => { [...f.children].forEach((x) => x.setAttribute("aria-pressed", x === b)); cards.forEach((c, i) => (c.hidden = n > 0 && items[i]["함께"] !== k)); }; f.append(b); });
+    box.append(f);
+  }
+  g.append(...cards); box.append(g); return box;
+}
+function row(item) {
+  const a = link(item.links[0] || "|", "row"); if (!a) return card(item);
+  const t = el("div", "tx"), h = el("div", "ttl"); a.textContent = "";
+  h.append(el("h3", "", item.title), ...[tag(item)].filter(Boolean)); t.append(h, ...blocks(item)); a.append(t, svg("M9 6l6 6-6 6")); return a;
+}
 function fold(item) {
   const d = el("details"), s = el("summary"), b = el("div", "body");
   s.append(el("h3", "", item.title), ...[tag(item)].filter(Boolean), svg("M6 9l6 6 6-6"));
@@ -101,15 +125,19 @@ const tabs = [...document.querySelectorAll(".tabs a")];
 Promise.all(tabs.map((a) => { const n = a.dataset.page; return n === "news" || n === page ? true : load(n).then((t) => parse(t).parts.some((p) => p.items.some(live)), () => false); })).then((v) => { tabs.forEach((a, i) => (a.hidden = !v[i])); document.querySelector(".tabs").hidden = v.filter(Boolean).length < 2; });
 load("banner").then(banners).catch(console.error);
 const free = page === "news" ? fetch(`${base}content/free.json`, { cache: "no-cache" }).then((r) => r.json()).then((d) => d.items.map(autoItem)).catch((e) => { console.error(e); return []; }) : [];
-Promise.all([load(page), free]).then(([text, auto]) => {
+const marks = page === "news" ? fetch(`${base}content/steam.json`, { cache: "no-cache" }).then((r) => r.json()).catch((e) => { console.error(e); return {}; }) : {};
+Promise.all([load(page), free, marks]).then(([text, auto, s]) => {
+  steam = s;
   const doc = parse(text), main = document.getElementById("list");
   document.getElementById("title").textContent = doc.title; document.getElementById("sub").textContent = doc.sub;
   for (const p of doc.parts) {
-    const items = (p.auto ? auto : p.items).filter(live);
+    const items = (p.auto ? auto : p.items).filter((i) => live(i) && free4(i));
     if (p.auto && !items.length) { const s = el("section"); s.append(el("h2", "", p.title), el("p", "err", "지금은 기간 한정으로 주는 게임이 없어.")); main.append(s); continue; }
     if (!items.length) continue;
     const s = el("section"); s.append(el("h2", "", p.title));
-    if (page === "news") { const g = el("div", "grid" + (items.length === 1 ? " one" : items.length > 2 ? " many" : "")); g.append(...items.map(card)); s.append(g); }
+    if (p.rows) { const l = el("div", "list"); l.append(...items.map(row)); s.append(l); }
+    else if (items.every((i) => i["스팀"])) s.append(picks(items));
+    else if (page === "news") { const g = el("div", "grid" + (items.length === 1 ? " one" : items.length > 2 ? " many" : "")); g.append(...items.map(card)); s.append(g); }
     else { const l = el("div", "list"); l.append(...items.map(fold)); s.append(l); }
     main.append(s);
   }

@@ -18,7 +18,7 @@ img{display:block;max-width:100%}
 .tabs a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;font-size:15px;color:var(--sub);white-space:nowrap}
 .tabs a[aria-current]{background:var(--ink);color:#fff}
 
-.head{padding:44px 0 24px}
+.head{padding:36px 0 20px}
 .head h1{font-size:clamp(30px,7vw,46px);font-weight:800;line-height:1.2;letter-spacing:-.04em;text-wrap:balance}
 .head p{margin-top:10px;color:var(--sub);font-size:17px}
 
@@ -39,7 +39,7 @@ img{display:block;max-width:100%}
 .btn.main{background:var(--green);color:var(--ink)}
 .ad-l .btn:not(.main){background:#232428;color:#fff}
 
-section{margin-top:48px}
+section{margin-top:40px}
 section>h2{font-size:23px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
 .grid{display:grid;gap:14px}
 .game{display:flex;flex-direction:column;border-radius:var(--r);background:var(--card);overflow:hidden}
@@ -51,6 +51,29 @@ h3{font-size:19px;font-weight:700;line-height:1.35;letter-spacing:-.025em}
 .in p,.body p{color:#3A3D42}
 .game .btns{margin-top:auto;padding-top:10px}
 .game .btn{flex:1}
+
+/* 추천 게임: 그림, 이름, 평점을 한 줄에 놓는다 */
+.chips{display:flex;gap:8px;margin-bottom:14px}
+.chips button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--card);color:var(--sub);font-weight:700;font-size:15px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.picks{display:grid;gap:12px}
+.pick{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px 14px;align-content:start;align-items:center;padding:14px;border-radius:var(--r);background:var(--card);transition:transform .15s}
+.pick:active{transform:scale(.985)}
+.pick img{width:100%;height:auto;aspect-ratio:460/215;object-fit:cover;border-radius:10px;background:#DDE0E3}
+.pick h3{font-size:17px}
+.pick .meta{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:3px;font-size:14px;color:var(--sub)}
+.pick .meta b{color:var(--deep);font-weight:700}
+.pick p{grid-column:1/-1;font-size:15px;color:#3A3D42}
+
+/* 상점 바로 가기 목록 */
+.row{display:flex;align-items:center;gap:12px;padding:16px 20px}
+.row+.row{border-top:1px solid var(--line)}
+.row .tx{flex:1;min-width:0}
+.row .ttl{justify-content:flex-start;align-items:center;gap:4px 8px}
+.row h3{font-size:17px}
+.row .tag{margin:0}
+.row p{margin-top:2px;font-size:15px;color:var(--sub)}
+.row>svg{flex:none;width:20px;height:20px;color:#9DA1A6}
 
 /* 꿀팁: 누르면 펼쳐지는 목록 */
 .list{border-radius:var(--r);background:var(--card);overflow:hidden}
@@ -79,6 +102,8 @@ footer a{font-weight:700;color:var(--ink);padding:8px 0}
 @media(min-width:680px){
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .grid.one{grid-template-columns:1fr}
+ .picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .pick{grid-template-columns:168px minmax(0,1fr);padding:16px}
  .ad-l{grid-template-columns:1fr auto;padding:44px 48px}
  .ad-l img{order:2;width:176px}
 }
